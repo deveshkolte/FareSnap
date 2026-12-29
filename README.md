@@ -1,222 +1,130 @@
-# FareSnap (RideCompare) — Multi-Modal Urban Mobility Reference Archive
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/deveshkolte/FareSnap/releases/latest/download/faresnap.apk">
-    <img src="https://img.shields.io/badge/📲_Download_Android_APK-v2.1.0_(95_MB)-2563eb?style=for-the-badge&logo=android&logoColor=white" alt="Download Android APK" height="40" />
-  </a>
-  &nbsp;&nbsp;
-  <a href="https://github.com/deveshkolte/FareSnap/releases/latest">
-    <img src="https://img.shields.io/badge/📦_GitHub_Releases-v2.1.0-10b981?style=for-the-badge&logo=github&logoColor=white" alt="View Releases" height="40" />
-  </a>
-</p>
+# FareSnap
 
-<p align="center">
-  <a href="https://github.com/deveshkolte/FareSnap/releases/latest"><img src="https://img.shields.io/github/v/release/deveshkolte/FareSnap?color=2563eb&label=Latest%20Release&style=flat-square" alt="Latest Release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="License" /></a>
-  <a href="https://expo.dev"><img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square&logo=expo&logoColor=white" alt="Expo SDK 58" /></a>
-</p>
+**Multi-modal Indian ride and metro fare comparison — an archived Expo/React Native prototype with an ONDC Beckn gateway and India-specific geo engines.**
 
-> **Status: Archived Prototype** — Consumer multi-app aggregation was sunset due to walled-garden anti-bot constraints. The core ONDC Beckn TRV10 BAP gateway and Indian geo-intelligence engines are being extracted into a standalone open-source protocol kit.
+[![Status](https://img.shields.io/badge/status-archived%20prototype-lightgrey)](#status-and-limitations)
+[![Release](https://img.shields.io/badge/release-v2.1.0-2ea44f)](https://github.com/deveshkolte/FareSnap/releases/latest)
+[![Expo](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)](package.json)
+[![Tests](https://img.shields.io/badge/tests-4%20passing-2ea44f)](tests/)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
----
+</div>
 
-### 📲 Standalone Android APK Download
+> **Status: archived prototype (v2.1.0).** Consumer aggregation across closed ride-hailing apps was sunset because walled-garden anti-bot defenses make client-side scraping unsustainable. The reusable protocol core was extracted into [ondc-trv10-kit](https://github.com/deveshkolte/ondc-trv10-kit). This repository is kept as a reference implementation and is not under active development.
 
-Install and test the compiled Android application directly without configuring a local Node.js or Expo development environment:
+## Download the last build
 
-| Build | Download Link | Package Size | Compatibility |
-| :--- | :--- | :--- | :--- |
-| **FareSnap v2.1.0 (Latest)** | **[⬇️ Direct Download `faresnap.apk`](https://github.com/deveshkolte/FareSnap/releases/latest/download/faresnap.apk)** | `95.34 MB` | Android 10+ (arm64 / x86_64) |
-| **All Release Versions** | **[📦 Browse All GitHub Releases](https://github.com/deveshkolte/FareSnap/releases)** | — | APK & Release Notes |
+| Build | File | Size | Compatibility |
+| --- | --- | --- | --- |
+| FareSnap v2.1.0 | [faresnap.apk](https://github.com/deveshkolte/FareSnap/releases/latest/download/faresnap.apk) | 95.3 MB | Android 10+ (arm64 / x86_64) |
+| All versions (v1.0.0 → v2.1.0) | [Releases](https://github.com/deveshkolte/FareSnap/releases) | — | Android APK |
 
-> [!TIP]
-> **Installation on Android:** Download the `.apk` on your device, tap to open, and allow *"Install unknown apps"* if prompted by your browser or file manager.
+## Screenshots
 
----
+| Home | Provider hub | City-locked location | Pickup pin | Compare fares |
+| --- | --- | --- | --- | --- |
+| <img src="assets/screenshots/home.png" width="150" alt="Home dashboard"> | <img src="assets/screenshots/plugins.png" width="150" alt="Provider connection hub"> | <img src="assets/screenshots/location.png" width="150" alt="Bounded autocomplete"> | <img src="assets/screenshots/map-picker.png" width="150" alt="Pickup pin adjuster"> | <img src="assets/screenshots/compare.png" width="150" alt="Fare comparison"> |
 
-## App Preview
+## What it did
 
-<p align="center">
-  <img src="assets/screenshots/home.png" width="19%" alt="Home Command Center" />
-  <img src="assets/screenshots/plugins.png" width="19%" alt="Provider Connection Hub" />
-  <img src="assets/screenshots/location.png" width="19%" alt="City-Locked Autocomplete" />
-  <img src="assets/screenshots/map-picker.png" width="19%" alt="Interactive Leaflet Pickup Pin Modal" />
-  <img src="assets/screenshots/compare.png" width="19%" alt="Compare Fares & Smart Pickup" />
-</p>
-<p align="center">
-  <em>Pan-India Urban Mobility UI Flow: 1. Home Command Center & Commute Guard · 2. Hybrid Provider Connection Hub (Workflow C) · 3. 4-Tier Bounded Autocomplete · 4. Interactive Pickup Pin Snapper · 5. Multi-Tier Compare with Smart Pickup (-₹29) & ONDC Live Estimates</em>
-</p>
+- **Compared rides across providers** — quotes from ONDC/Beckn BPPs, calibrated city fare estimates, and hand-off deep links to installed apps with pre-filled pickup and drop.
+- **Smart Pickup** — snaps a trapped pickup pin (divided-road U-turns, tech-park gates) to a walking-distance road junction and estimates the fare saved.
+- **Bounded Indian geocoding** — 4-tier autocomplete (curated metro/airport hubs, Ola Maps POI, bounded Nominatim, Photon) with a strict 90 km city boundary.
+- **Metro + auto split-route calculator** and **15-minute rain-radar surge forecast** (Open-Meteo).
+- **Commute Guard, Spend Lens, and an ONDC Beckn TRV10 BAP gateway** with Ed25519/Blake2b request signing.
 
----
-
-## 1. System Architecture
-
-FareSnap is a full-stack mobility aggregator designed for Indian metropolitan transit networks. It pairs an **Expo SDK 58 / React Native** mobile client with an **ONDC Beckn TRV10 BAP Gateway** and India-specific geo-intelligence engines.
+## Architecture
 
 ```text
-  [Pickup & Drop Coordinates / Google Maps Short Link]
-                           │
-                           ▼
-  [4-Tier India-Bounded Geocoder & Autocomplete Engine]
-  • Layer 1: In-Memory Curated Metro Hub Trie (<1ms)
-  • Layer 2: Ola Maps India POI Index with GPS Biasing
-  • Layer 3: Bounded Nominatim (viewbox + bounded=1)
-  • Layer 4: Komoot Photon (bbox + coordinate bias)
-  • Filter:  Strict 90 km Haversine cutoff & GPS city detection
-                           │
-                           ▼
-  [Routing & Commuter Savings Intelligence]
-  • OSRM step-junction Smart Pickup (snaps to main road nodes past U-turns)
-  • Multimodal Metro Rail + First/Last-Mile Auto Split Engine
-  • Open-Meteo 15-Minute Rain-Radar Surge Forecaster (1.25x–1.65x multiplier)
-  • EWMA Self-Learning Field Calibration
-                           │
-         ┌─────────────────┴─────────────────┐
-         ▼                                   ▼
-  [ONDC Beckn TRV10 BAP Gateway]      [Native App Integration Bridge]
-  • Ed25519 signing (Blake2b)        • Scheme queries (uber://, olacabs://)
-  • Catalog parser (TRV10 schema)     • Pre-filled coordinate handoff
-  • Staging registry integration      • Namma Yatri SMS OTP (api.moving.tech)
+Pickup / drop (coords or Google Maps link)
+        │
+        ▼
+4-tier India-bounded geocoder (curated hubs → Ola Maps → bounded Nominatim → Photon)
+        │  strict 90 km radius, GPS city detection
+        ▼
+Routing & savings intelligence
+  • OSRM junction-based Smart Pickup snapper
+  • Metro + first/last-mile auto split calculator
+  • Open-Meteo 15-min rain-radar surge forecast
+  • EWMA field calibration
+        │
+   ┌────┴─────────────────────────┐
+   ▼                              ▼
+ONDC Beckn TRV10 BAP gateway   Native-app bridge (deep links, Namma Yatri OTP)
+(ondc-test/server.js, :4040)
 ```
 
----
+### Core modules
 
-## 2. Core Engineering Modules
+| Module | Path | What it does |
+| --- | --- | --- |
+| Bounded geocoder | `utils/placeAutocompleteEngine.ts` | City-locked, multi-provider autocomplete with Haversine boundary filter. |
+| Smart Pickup | `utils/smartPickupEngine.ts` | Inspects OSRM step junctions and suggests a nearby main-road pickup node with walking path and savings. |
+| ONDC BAP gateway | `ondc-test/server.js` | Plain `node:http` server: Beckn `/search` signing, `/on_search` catalog parsing, session handling. Keypair generator: `ondc-test/generate-keys.js`. |
+| Quote engine | `utils/quoteEngine/` | Provider aggregation, deduplication, fare normalization. |
+| Metro combo | `utils/metroComboEngine.ts` | Multimodal metro + auto/bike split-route fares. |
+| Rain surge | `utils/fareEngine.ts` | Open-Meteo precipitation → surge multiplier and clearing-time hint. |
+| Provider hub | `app/plugins.tsx`, `components/LinkAppsModal.tsx` | Deep links (`uber://`, `olacabs://`, `rapido://`) and Namma Yatri SMS OTP flow via `api.moving.tech`. |
 
-### 2.1 4-Tier India-Bounded Geocoder (`utils/placeAutocompleteEngine.ts`)
-Standard geocoders suffer from cross-state ambiguity in India (e.g., searching for "Koramangala" while in Mumbai returns Bengaluru results). FareSnap enforces a 4-tier parallel pipeline:
-1. **Curated Hub Index (<1ms):** In-memory trie containing top 100+ airports, railway stations, metro interchanges, and IT hubs per city.
-2. **Ola Maps Autocomplete:** India-specialized POI database anchored to the user's current city center.
-3. **Bounded Nominatim (OpenStreetMap):** Constrained using `viewbox` coordinates with `bounded=1` and `countrycodes=in`.
-4. **Photon Geocoder:** Coordinate-biased secondary fallback.
-5. **Spatial Boundary Filter:** Rejects any result exceeding a **90 km** Haversine radius from the city centroid.
+## Run locally
 
-### 2.2 OSRM Smart Pickup U-Turn Node Snapper (`utils/smartPickupEngine.ts`)
-In Indian cities, divided arterial roads frequently trap drivers into 2 km U-turn detours. 
-- The engine reverse-geocodes the exact pickup coordinates and inspects OSRM `steps=true` turn maneuvers.
-- If a main road junction or arterial node exists within a 50m – 200m walking distance (<3 minutes), it surfaces a **Smart Pickup Point**.
-- Renders an interactive Leaflet + OpenStreetMap walking path and calculates the ₹20 – ₹50 deadhead fare savings.
-
-### 2.3 ONDC Beckn TRV10 BAP Gateway (`ondc-test/server.js`)
-A Node.js implementation of an Open Network for Digital Commerce (ONDC) Buyer App Participant (BAP) under the `ONDC:TRV10` mobility specification:
-- **Cryptographic Authorization:** Signs outbound Beckn broadcast requests (`/search`) using **Ed25519** keypairs with **Blake2b** digest hashing:
-  ```text
-  Signature keyId="bap.faresnap.com|key1|ed25519",algorithm="ed25519",created="...",expires="...",headers="(created) (expires) digest",signature="..."
-  ```
-- **Catalog Normalization:** Parses BPP (Beckn Provider Platform) `/on_search` payloads into uniform vehicle tiers (`Bike`, `Auto`, `Cab Economy`, `Cab Premium`).
-- **Direct Moving Tech Driver Link:** Integrates with `api.moving.tech` for Namma Yatri SMS OTP verification and live driver quote streaming.
-
-### 2.4 Rain-Radar Surge Forecasting (`utils/fareEngine.ts`)
-- Queries Open-Meteo's `minutely_15` precipitation radar at pickup coordinates.
-- Rain rates $\ge 2.5\text{ mm/hr}$ dynamically calculate surge inflation (1.25x to 1.65x).
-- Surfaces a countdown timer indicating when precipitation is forecasted to clear so users can delay booking to avoid surge.
-
-### 2.5 Hybrid Provider Connection Hub (`app/plugins.tsx`, `components/LinkAppsModal.tsx`)
-Rather than forcing login walls or relying exclusively on brittle web scrapers, FareSnap implements **Workflow C (Hybrid Provider Gateway)**:
-- **Verified ONDC / Open Protocol Flow:** Direct Namma Yatri driver quotes and SMS OTP verification via `api.moving.tech`.
-- **Native App Bridge:** Deep-links directly to installed ride-hailing apps (`uber://`, `olacabs://`, `rapido://`) with pre-filled pickup/dropoff coordinates.
-- **Calibrated Instant Estimates Fallback:** If accounts are unlinked or skipped, FareSnap displays real-time calibrated city fares and ONDC network estimates immediately without blocking the commuter.
-- **Client-Side Security:** Login tokens and phone numbers remain strictly in secure local storage and are never transmitted to external cloud servers.
-
----
-
-## 3. Key Technical Lessons Learned
-
-1. **The Fragility of Client-Side Consumer Scraping:**
-   Private ride-hailing networks (Uber, Ola, Rapido) deploy aggressive anti-bot defenses (Akamai Bot Manager, Cloudflare Turnstile, TLS fingerprinting, and dynamic DOM obfuscation). Attempting to scrape live consumer pricing via in-app WebViews or reverse-engineered endpoints is inherently unstable for production B2C applications and creates a continuous maintenance loop.
-2. **The Inevitability of Open Protocols (ONDC):**
-   Sustainable multi-provider aggregation requires protocol-level cooperation rather than client-side scraping. The ONDC Beckn TRV10 specification demonstrates how open schemas allow independent buyer applications to query distributed provider networks cleanly via standardized cryptographic contracts.
-3. **Spatial Realities of Indian Urban Transit:**
-   Naive Euclidean distance metrics fail in Indian cities. Divided road medians, gated tech park security barriers, and high-density urban canyons make routing engine junction inspection and smart road-node snapping essential for realistic fare calculation and driver pickup success.
-
----
-
-## 4. Setup & Local Development
-
-> [!NOTE]
-> **Don't want to build from source?** You can grab the pre-compiled Android build directly from **[GitHub Releases: faresnap.apk (v2.1.0)](https://github.com/deveshkolte/FareSnap/releases/latest/download/faresnap.apk)**.
-
-### Prerequisites
-- Node.js `20.x` LTS or `bun`
-- Expo CLI (`npm install -g expo-cli`)
-- Expo Go on Android / iOS (SDK 58)
-
-### Installation
+Prerequisites: Node.js 20+ (or Bun), Expo Go / Android emulator (SDK 58).
 
 ```bash
-# Clone the repository
 git clone https://github.com/deveshkolte/FareSnap.git
 cd FareSnap
+npm install            # or bun install
+cp .env.example .env   # fill in the values below
 
-# Install dependencies (bun or npm)
-bun install
-# or: npm install
-
-# Configure environment variables
-cp .env.example .env
+npm run backend        # ONDC gateway on :4040
+npx expo start         # mobile app
+npm test               # engine unit tests
 ```
 
-### Environment Configuration (`.env`)
+`.env` (see `.env.example`):
 
-Fill in the required keys in `.env` (refer to `.env.example`):
 ```ini
-# Cloud Backend / BAP Gateway (local or deployed)
 EXPO_PUBLIC_ONDC_BAP_URL=http://localhost:4040
 EXPO_PUBLIC_AI_PROXY_URL=http://localhost:4040/proxy/ai-insight
-
-# Ola Maps API Key (India geocoding & routing)
 EXPO_PUBLIC_OLA_MAPS_API_KEY=your_ola_maps_key_here
 ```
 
-### Running the Project
+## Tests
 
 ```bash
-# 1. Start the ONDC BAP Gateway Server
-npm run backend
-
-# 2. Start the Expo Development Server
-npx expo start
-
-# 3. Run Engine Unit Tests
 npm test
 ```
 
----
+Current result: **4 tests passing** (`node --test tests/engines.test.js`) covering Beckn search payload construction, `on_search` catalog parsing, Beckn auth headers, and quote-engine deduplication. This is a prototype-level suite, not comprehensive coverage.
 
-## 5. Repository Structure
+## What I took away from it
+
+1. **Client-side consumer scraping is not a business.** Uber/Ola/Rapido use bot management, TLS fingerprinting, and obfuscated DOMs. Any aggregator built on scraping them is in permanent maintenance.
+2. **Open protocols are the viable route.** ONDC Beckn TRV10 gives standardized, cryptographically signed contracts between buyer and seller apps — so the protocol core was extracted into [ondc-trv10-kit](https://github.com/deveshkolte/ondc-trv10-kit).
+3. **Indian spatial data needs local rules.** Straight-line distance and generic geocoders fail around divided roads, gated tech parks, and dense urban areas.
+
+## Repository layout
 
 ```text
-FareSnap/
-├── app/
-│   ├── (tabs)/
-│   │   ├── index.tsx          # Home dashboard, Commute Guard & recent routes
-│   │   └── spend.tsx          # Spend Lens commute analytics & trip history
-│   ├── _layout.tsx            # Root navigation stack & BAP pre-warm ping
-│   ├── plugins.tsx            # Hybrid provider connection hub (Workflow C)
-│   ├── location.tsx           # City-locked 4-tier autocomplete & hub selector
-│   └── results.tsx            # Quote aggregation, metro split & booking handoff
-├── components/
-│   ├── LinkAppsModal.tsx      # Hybrid connection sheet (OTP + Native App Bridge)
-│   ├── ConfirmPickupMapModal.tsx # Interactive Leaflet pickup pin adjuster
-│   └── RoutePreviewMapModal.tsx  # Leaflet route polyline & junction visualizer
-├── utils/
-│   ├── placeAutocompleteEngine.ts # 4-tier parallel city-locked geocoder
-│   ├── smartPickupEngine.ts   # OSRM step-junction walking node snapper
-│   ├── ondcLiveEngine.ts      # ONDC Beckn TRV10 search & catalog parser
-│   ├── nammaYatriDirectApi.ts # Moving Tech SMS OTP auth & direct booking client
-│   ├── fareEngine.ts          # Baseline tariffs & Open-Meteo rain surge engine
-│   ├── metroComboEngine.ts    # Multimodal transit split-route calculator
-│   ├── distanceEngine.ts      # Ola Maps & OSRM road distance routing
-│   └── appUrls.ts             # Native deep-link schemes & store fallbacks
-├── ondc-test/
-│   ├── server.js              # Express ONDC Beckn BAP gateway with Ed25519 signing
-│   └── generate-keys.js       # Ed25519 keypair generator for ONDC registration
-└── tests/
-    └── engines.test.js        # Unit test suite for Beckn payloads & quote engines
+app/            Expo Router screens: (tabs)/index, spend, plugins, location, results
+components/     Map modals (Leaflet pickup/route), provider link sheet
+utils/          Geocoder, Smart Pickup, fare/quote/metro/rain engines
+ondc-test/      Beckn BAP gateway (server.js) + key generator + data
+supabase/       schema.sql (fare-report pooling table)
+tests/          engines.test.js
+assets/         App icons, screenshots
 ```
 
----
+## Status and limitations
 
-## 6. License
+- **Archived, not maintained.** Dependencies (Expo SDK 58, Ola Maps, api.moving.tech) may drift or stop working; there is no hosted backend.
+- **Requires third-party credentials/endpoints** (Ola Maps key, OSRM, Nominatim/Photon, Open-Meteo, ONDC/Namma Yatri). Public endpoints have usage limits.
+- **Small test suite (4 tests).** Only core engines are covered.
+- **Android APK only.** No iOS release is provided.
+- **Independent project.** Not affiliated with ONDC, Namma Yatri, Ola, Uber, Rapido, or any listed provider.
 
-This repository is archived and published as a reference implementation under the [MIT License](LICENSE).
+## License
+
+MIT. See [LICENSE](LICENSE).
